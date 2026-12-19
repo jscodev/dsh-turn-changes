@@ -25,6 +25,8 @@
   "files": [
     "lib",
     "locale",
+    "assets/screenshots",
+    "screenshots.json",
     "icon.svg",
     "cordis.patch.yml",
     "README.md",

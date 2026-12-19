@@ -25,6 +25,7 @@
 
 - [Why this plugin](#why-this-plugin)
 - [Highlights](#highlights)
+- [Screenshots](#screenshots)
 - [Requirements](#requirements)
 - [Quick start](#quick-start)
 - [Configuration](#configuration)
@@ -51,6 +52,16 @@ This plugin does exactly that. What this turn wrote counts; what it did not writ
 - **Noise control** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits.
 - **Drop-in card** — the same `workspaceChanges` service, `workspace/changes` event, and card UI as the built-in provider; hover diff previews and the review panel keep working.
 - **Settings card** — the category switches, recording limits, and path filters can be edited from the Plugins page; fields overridden in the profile are marked "Customized" and can be restored to default.
+
+## Screenshots
+
+**Turn change card** — files written, edited, or deleted this turn, with line counts.
+
+![Turn change card](./assets/screenshots/changes-card.png)
+
+**Hover diff preview** — line-by-line changes for a single file.
+
+![Hover diff preview](./assets/screenshots/diff-preview.png)
 
 ## Requirements
 
