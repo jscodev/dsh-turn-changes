@@ -316,6 +316,48 @@ test('blank input, overlong paths, and unexpanded variables declare nothing', ()
   assert.deepEqual(pathsOf('touch %OUT%'), [])
 })
 
+test('a literal path assigned in the same text resolves where its variable is used', () => {
+  assert.deepEqual(pathsOf("$p = 'a.txt'\nRemove-Item -LiteralPath $p -Force"), [join(cwd, 'a.txt')])
+  assert.deepEqual(pathsOf("$p='a.txt'\nRemove-Item -LiteralPath:$p"), [join(cwd, 'a.txt')])
+  assert.deepEqual(pathsOf("$p='sub/a.txt'\nSet-Content -Path $p -Value x"), [join(cwd, 'sub', 'a.txt')])
+  assert.deepEqual(pathsOf('$p = "a.txt"\nRemove-Item "$p"'), [join(cwd, 'a.txt')])
+  assert.deepEqual(pathsOf("$env:X='sub/a.txt'\nRemove-Item $env:X"), [join(cwd, 'sub', 'a.txt')])
+  assert.deepEqual(pathsOf("cd sub\n$p='a.txt'\nrm $p"), [join(cwd, 'sub', 'a.txt')])
+  assert.deepEqual(pathsOf("p=out.txt\necho hi > $p"), [join(cwd, 'out.txt')])
+  assert.deepEqual(pathsOf("p='a.txt'; rm ${p}"), [join(cwd, 'a.txt')])
+  assert.deepEqual(pathsOf("export p='sub/a.txt'; rm \"$p\""), [join(cwd, 'sub', 'a.txt')])
+  assert.deepEqual(pathsOf('set "p=D:\\\\work\\\\proj\\\\x.txt" & del %p%'), ['D:\\work\\proj\\x.txt'])
+  assert.deepEqual(pathsOf("$p = 'a.txt'\nsudo rm $p"), [join(cwd, 'a.txt')])
+})
+
+test('a non-literal, block-scoped, or reassigned variable is never guessed', () => {
+  assert.deepEqual(pathsOf("$p = 'a.txt'\n$p = $other\nRemove-Item $p"), [])
+  assert.deepEqual(pathsOf("$p = 'a.txt'\nif ($x) { $p = 'b.txt' }\nRemove-Item $p"), [])
+  assert.deepEqual(pathsOf("$p = 'a.txt'\nRemove-Item $p.name"), [])
+  assert.deepEqual(pathsOf("$p = 'a b.txt'\nRemove-Item $p"), [])
+  assert.deepEqual(pathsOf("$p = 'dir/*.txt'\nRemove-Item $p"), [])
+  assert.deepEqual(pathsOf("p='a.txt'; rm $p.txt"), [])
+  assert.deepEqual(pathsOf("Remove-Item $p\n$p = 'a.txt'"), [])
+  assert.deepEqual(
+    pathsOf("$p = 'a.txt'\nRemove-Item $p\n$p = Get-Item b.txt\nRemove-Item $p"),
+    [join(cwd, 'a.txt')],
+  )
+})
+
+test('the delete of an absolute literal held in a variable is captured', () => {
+  const target = 'D:\\work\\other\\cap.md'
+  const backup = 'D:\\work\\proj\\.agent\\.tmp\\cap.bak.md'
+  const text = [
+    `$p='${target}'`,
+    `$b='${backup}'`,
+    "if ((Get-Content -LiteralPath $p -TotalCount 1) -notmatch 'maker=session-x') { exit 1 }",
+    'Copy-Item -LiteralPath $p -Destination $b -Force',
+    'Remove-Item -LiteralPath $p -Force',
+    'Remove-Item -LiteralPath $b -Force',
+  ].join('\n')
+  assert.deepEqual(pathsOf(text).map(keyOf).sort(), [backup, target].map(keyOf).sort())
+})
+
 test('cd without target, pushd, separators, and incomplete redirections', () => {
   assert.deepEqual(pathsOf('cd && rm x.js'), [join(cwd, 'x.js')])
   assert.deepEqual(pathsOf('cd - && rm y.js'), [join(cwd, 'y.js')])
