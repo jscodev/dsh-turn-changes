@@ -43,13 +43,14 @@ This plugin does exactly that. What this turn wrote counts; what it did not writ
 
 ## Highlights
 
-- **Per-turn attribution** — only files written, edited, or deleted by this turn appear; a subagent's writes belong to the turn that delegated the work.
-- **File tools and scripts** — `write`, `edit`, `apply_patch`, delete, Office documents, and shell/script commands all count.
+- **Per-turn attribution, by evidence** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work.
+- **Survives a restart** — after a client restart, the card restores the turn's file list and line counts from session history; the built-in card's events carry only a turn number, so they cannot be restored.
+- **File tools and scripts** — `write`, `edit`, `apply_patch`, delete, Office documents, and the write targets named by shell/script commands all count.
 - **Inside and outside the workspace** — temporary files, sibling checkouts, and other drives are listed when this turn names them as write targets.
-- **Accurate line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked.
-- **Noise control** — default exclusions for build output and scratch directories, extra path filters, and per-file, per-card, and content limits.
-- **Drop-in card** — the same `workspaceChanges` service, `workspace/changes` event, and card UI as the built-in provider.
-- **Settings card** — the main switches and limits can also be edited from the Plugins page.
+- **Accurate line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked, and an unreadable file is never reported as a whole-file deletion.
+- **Noise control** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits.
+- **Drop-in card** — the same `workspaceChanges` service, `workspace/changes` event, and card UI as the built-in provider; hover diff previews and the review panel keep working.
+- **Settings card** — the category switches, recording limits, and path filters can be edited from the Plugins page; fields overridden in the profile are marked "Customized" and can be restored to default.
 
 ## Requirements
 
