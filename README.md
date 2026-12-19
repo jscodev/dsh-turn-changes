@@ -66,6 +66,10 @@ This plugin does exactly that. What this turn wrote counts; what it did not writ
 
 ![Hover diff preview](./assets/screenshots/diff-preview.png)
 
+**Settings card** — category switches, recording limits, and path filters.
+
+![Settings card](./assets/screenshots/settings-card.png)
+
 ## Requirements
 
 | Requirement | Version |

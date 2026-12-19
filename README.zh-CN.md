@@ -66,6 +66,10 @@
 
 ![悬停 diff 预览](./assets/screenshots/diff-preview.png)
 
+**设置卡片** — 类别开关、记录上限与路径过滤。
+
+![设置卡片](./assets/screenshots/settings-card.png)
+
 ## 环境要求
 
 | 要求 | 版本 |
