@@ -457,6 +457,119 @@ function pathLike(token: string): boolean {
 }
 
 /**
+ * The value a variable binding may hold: one clean path token, with nothing a
+ * shell would expand, split, or glob. Anything else stays unbound, so a
+ * substitution can never name a path the shell would not write.
+ */
+function literalPath(value: string): string | undefined {
+  if (value === '' || value.startsWith('-') || !pathLike(value)) return undefined
+  if (/[\s"'`$&|;<>(){}*?\[\]=]/.test(value)) return undefined
+  return value
+}
+
+/** Binding keys of one variable name across the shells the parser reads. */
+function bindingKeys(name: string): string[] {
+  return [`local:${name}`, `env:${name}`, `cmd:${name.toLowerCase()}`]
+}
+
+/**
+ * The pure assignment statement a segment is, if it is one: `$p='x'`,
+ * `$p = 'x'`, `$env:X='x'`, `p=x`, `export p=x`, `set "p=x"`. Each pair holds
+ * the binding key and the literal value; an undefined value clears the name,
+ * so a non-literal assignment never leaves an older literal behind.
+ */
+function assignmentsOf(tokens: string[]): Array<[string, string | undefined]> | undefined {
+  if (tokens.length === 1) {
+    const ps = /^\$(env:)?([A-Za-z_][A-Za-z0-9_]*)=(.*)$/is.exec(tokens[0])
+    if (ps !== null) {
+      return [[`${ps[1] === undefined ? 'local' : 'env'}:${ps[2]}`, literalPath(ps[3])]]
+    }
+    const sh = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(tokens[0])
+    if (sh !== null) return [[`local:${sh[1]}`, literalPath(sh[2])]]
+    return undefined
+  }
+  // `$p = 'x'` and `$env:X = 'x'`.
+  if (tokens.length === 3 && tokens[1] === '=') {
+    const ps = /^\$(env:)?([A-Za-z_][A-Za-z0-9_]*)$/i.exec(tokens[0])
+    if (ps !== null) {
+      return [[`${ps[1] === undefined ? 'local' : 'env'}:${ps[2]}`, literalPath(tokens[2])]]
+    }
+  }
+  // `export p=x`, `local p=x`, `set "p=x"`.
+  if (tokens.length === 2 && /^(?:export|local|set)$/i.test(tokens[0])) {
+    const sh = /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(tokens[1])
+    if (sh !== null) {
+      const cmd = /^set$/i.test(tokens[0])
+      return [[`${cmd ? 'cmd' : 'local'}:${cmd ? sh[1].toLowerCase() : sh[1]}`, literalPath(sh[2])]]
+    }
+  }
+  return undefined
+}
+
+/**
+ * Names a segment assigns outside a pure statement (`if ($x) { $p='b' }`, a
+ * loop, `$p += …`). Their bindings are cleared: what the shell holds after
+ * such a segment is no longer the literal that was read earlier.
+ */
+function assignedKeys(tokens: string[]): string[] {
+  const keys: string[] = []
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index]
+    const ps = /^\$(env:)?([A-Za-z_][A-Za-z0-9_]*)(.*)$/is.exec(token)
+    if (ps !== null) {
+      const next = tokens[index + 1]
+      const writing = ps[3] === ''
+        ? next !== undefined && /^[+\-*/]?=$/.test(next)
+        : /^[+\-*/]?=/.test(ps[3])
+      if (writing) keys.push(...bindingKeys(ps[2]))
+      continue
+    }
+    const sh = /^([A-Za-z_][A-Za-z0-9_]*)=/.exec(token)
+    if (sh !== null) keys.push(...bindingKeys(sh[1]))
+  }
+  return keys
+}
+
+/**
+ * Substitute a bound variable reference with its literal path. Unbound
+ * references stay for `resolve` to drop, and a reference the shell would
+ * dereference further (`$p.name`, `$p[0]`, `$p(...)`, `$p:…`) stays too: it
+ * is an expression on the value, not the value.
+ */
+function resolveVars(token: string, bindings: Map<string, string>): string {
+  if (!token.includes('$') && !token.includes('%')) return token
+  let out = ''
+  let index = 0
+  while (index < token.length) {
+    const rest = token.slice(index)
+    const ps = /^\$(?:\{(env:)?([A-Za-z_][A-Za-z0-9_]*)\}|(env:)?([A-Za-z_][A-Za-z0-9_]*))/i.exec(rest)
+    if (ps !== null) {
+      const env = (ps[1] ?? ps[3]) !== undefined
+      const name = ps[2] ?? ps[4]
+      const value = bindings.get(`${env ? 'env' : 'local'}:${name}`)
+      const after = token[index + ps[0].length]
+      if (value !== undefined && !(after !== undefined && /[.[(:]/.test(after))) {
+        out += value
+        index += ps[0].length
+        continue
+      }
+    }
+    const percent = /^%([A-Za-z_][A-Za-z0-9_]*)%/.exec(rest)
+    if (percent !== null) {
+      const value = bindings.get(`cmd:${percent[1].toLowerCase()}`)
+      if (value !== undefined) {
+        out += value
+        index += percent[0].length
+        continue
+      }
+    }
+    out += token[index]
+    index += 1
+  }
+  return out
+}
+
+/**
  * The effective command of a token list: skip assignments and wrappers.
  */
 function commandOf(tokens: string[]): { name: string, index: number } | undefined {
@@ -531,6 +644,10 @@ export function shellTargets(
   const collect = (source: string, base: string, depth: number): void => {
     // `cd` persists across the segments of one command line.
     let segmentCwd = base
+    // Literal variable bindings of this text, so `$p='x'; rm $p` names the
+    // file it deletes. A binding lives only while the variable holds one clean
+    // literal path; a later non-literal or block-scoped assignment clears it.
+    const bindings = new Map<string, string>()
     for (const raw of splitSegments(source, options.redirects !== false)) {
       // Redirections first: their destinations are evidence, and the rest of
       // the segment is tokenized without them. `redirects: false` is a code
@@ -538,10 +655,20 @@ export function shellTargets(
       const redirect = options.redirects === false
         ? { body: raw, targets: [] }
         : stripRedirects(raw)
-      for (const target of redirect.targets) add(target, segmentCwd)
+      for (const target of redirect.targets) add(resolveVars(target, bindings), segmentCwd)
       const segment = redirect.body
-      const tokens = tokenize(segment)
-      if (tokens.length === 0) continue
+      const rawTokens = tokenize(segment)
+      if (rawTokens.length === 0) continue
+      const assigned = assignmentsOf(rawTokens)
+      if (assigned !== undefined) {
+        for (const [key, value] of assigned) {
+          if (value === undefined) bindings.delete(key)
+          else bindings.set(key, value)
+        }
+      } else {
+        for (const key of assignedKeys(rawTokens)) bindings.delete(key)
+      }
+      const tokens = rawTokens.map(token => resolveVars(token, bindings))
 
       // Literal paths passed to a file-writing API in the command text.
       for (const match of segment.matchAll(WRITE_API)) {
