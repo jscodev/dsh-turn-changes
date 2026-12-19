@@ -1,0 +1,91 @@
+{
+  "name": "dsh-turn-changes",
+  "version": "1.0.1",
+  "description": "Per-turn changed-file card for DSH: lists the files this turn wrote, edited, or deleted — file tools and shell scripts alike, inside or outside the workspace — with line counts and diffs, attributed by evidence rather than by another session's writes.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/types/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/build-client.mjs",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json",
+    "test": "npm run build && node --test",
+    "prerelease": "npm test",
+    "release": "npm run build && npm publish",
+    "tag": "node scripts/tag.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json",
+    "./locale/*": "./locale/*"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "dsh",
+    "changed-files",
+    "diff",
+    "per-turn",
+    "file-changes",
+    "workspace-changes"
+  ],
+  "license": "MIT",
+  "author": "jscodev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jscodev/dsh-turn-changes.git"
+  },
+  "homepage": "https://github.com/jscodev/dsh-turn-changes#readme",
+  "bugs": {
+    "url": "https://github.com/jscodev/dsh-turn-changes/issues"
+  },
+  "maintainers": [
+    "jscodev"
+  ],
+  "icon": "./icon.svg",
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.1-rc.5 <0.3.0-0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": []
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.19.0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "@types/react": "^18.3.32",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+*.log
+.DS_Store
+
+# 工具运行时产物（代码索引、临时截屏）
+/.dsh-code-index/
+/.screenshots/
