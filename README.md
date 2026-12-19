@@ -44,12 +44,15 @@ This plugin does exactly that. What this turn wrote counts; what it did not writ
 
 ## Highlights
 
-- **Per-turn attribution, by evidence** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work.
+- **Per-turn attribution, by evidence** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work, and files that were only read never appear.
 - **Survives a restart** — after a client restart, the card restores the turn's file list and line counts from session history; the built-in card's events carry only a turn number, so they cannot be restored.
-- **File tools and scripts** — `write`, `edit`, `apply_patch`, delete, Office documents, and the write targets named by shell/script commands all count.
-- **Inside and outside the workspace** — temporary files, sibling checkouts, and other drives are listed when this turn names them as write targets.
-- **Accurate line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked, and an unreadable file is never reported as a whole-file deletion.
-- **Noise control** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits.
+- **File tools and scripts** — `write`, `edit`, `apply_patch`, delete, Office documents, and the write targets named by shell/script commands: redirections, `rm`/`mv`/`sed -i`/`tee`/PowerShell cmdlets, `prettier --write`/`eslint --fix`, `tar`/`zip`, `--out`/`-o`, `writeFileSync('x')`, and more.
+- **Inside and outside the workspace** — temporary files, sibling checkouts, and other drives are listed when this turn names them as write targets; `%TEMP%`, `~`, quoted paths with spaces, and Git Bash `/d/...` paths all resolve.
+- **Accurate line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked, an unreadable file is never reported as a whole-file deletion, and degraded comparisons carry a `coarse` flag.
+- **Repeated writes and interrupts keep their changes** — several writes to the same file (file tools and shell) merge into one before → after diff; a command that was killed or lost its result still lists what it wrote; commands that never ran (denied or cancelled) count for nothing.
+- **Noise control** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits; a rewrite with identical content is not listed.
+- **Nothing leaves the machine** — file content read for comparison stays in memory only; nothing is written to disk or uploaded, and it is released when the session ends.
+- **Degrades loudly** — a subtree past the budget or a command naming more than 4096 targets raises a warning and keeps only the first 4096 targets, instead of silently dropping changes or showing a wrong count.
 - **Drop-in card** — the same `workspaceChanges` service, `workspace/changes` event, and card UI as the built-in provider; hover diff previews and the review panel keep working.
 - **Settings card** — the category switches, recording limits, and path filters can be edited from the Plugins page; fields overridden in the profile are marked "Customized" and can be restored to default.
 
@@ -237,6 +240,7 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 - **Shell and scripts** — writes from tools named in `shellTools` when the command names the path as a write target. Recognized forms include:
   - redirection destinations (`> out.txt`)
   - arguments of write commands (`rm`, `mv`, `sed -i`, `tee`, `touch`, PowerShell cmdlets)
+  - a path assigned as a literal to a variable in the same command text and then used through it (`$p='out.md'; rm $p`, `p=out.md; rm ${p}`, `set p=out.md & del %p%`)
   - rewriting formatters (`prettier --write`, `eslint --fix`, `black`)
   - archive creation (`tar -czf out.tgz`, `zip -r out.zip`, `7z a out.7z`)
   - output flags (`--out`, `-o`, `--outdir`)
