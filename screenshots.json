@@ -1,7 +1,10 @@
 {
   "screenshots": [
-    "assets/screenshots/changes-card.png",
-    "assets/screenshots/diff-preview.png",
-    "assets/screenshots/settings-card.png"
+    "assets/screenshots/en/changes-card.png",
+    "assets/screenshots/en/diff-preview.png",
+    "assets/screenshots/en/settings-card.png",
+    "assets/screenshots/zh/changes-card.png",
+    "assets/screenshots/zh/diff-preview.png",
+    "assets/screenshots/zh/settings-card.png"
   ]
 }
