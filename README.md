@@ -23,7 +23,7 @@
 
 ## Contents
 
-- [Why this plugin](#why-this-plugin)
+- [What this is](#what-this-is)
 - [Highlights](#highlights)
 - [Screenshots](#screenshots)
 - [Requirements](#requirements)
@@ -36,24 +36,24 @@
 - [Warnings](#warnings)
 - [License](#license)
 
-## Why this plugin
+## What this is
 
-A repository snapshot counts writes from other sessions, editor saves, hooks, and build output. A turn card should answer a narrower question: **which files this turn changed, and how**.
+`dsh-turn-changes` attributes changes per turn: it counts only files this session's turn wrote, edited, or deleted. Other sessions, editor saves, hooks, and build output are not included.
 
-This plugin does exactly that. What this turn wrote counts; what it did not write stays off the card.
+It provides the same `workspaceChanges` service and `workspace/changes` event as the built-in card, so the existing card, hover preview, and diff view work unchanged.
 
 ## Highlights
 
-- **Per-turn attribution, by evidence** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work, and files that were only read never appear.
-- **Survives a restart** — after a client restart, the card restores the turn's file list and line counts from session history; the built-in card's events carry only a turn number, so they cannot be restored.
+- **Per-turn attribution** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work, and files that were only read never appear.
+- **Restored after a restart** — after a client restart, the card restores the turn's file list and line counts from session history.
 - **File tools and scripts** — `write`, `edit`, `apply_patch`, delete, Office documents, and the write targets named by shell/script commands: redirections, `rm`/`mv`/`sed -i`/`tee`/PowerShell cmdlets, `prettier --write`/`eslint --fix`, `tar`/`zip`, `--out`/`-o`, `writeFileSync('x')`, and more.
-- **Inside and outside the workspace** — temporary files, sibling checkouts, and other drives are listed when this turn names them as write targets; `%TEMP%`, `~`, quoted paths with spaces, and Git Bash `/d/...` paths all resolve.
-- **Accurate line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked, an unreadable file is never reported as a whole-file deletion, and degraded comparisons carry a `coarse` flag.
-- **Repeated writes and interrupts keep their changes** — several writes to the same file (file tools and shell) merge into one before → after diff; a command that was killed or lost its result still lists what it wrote; commands that never ran (denied or cancelled) count for nothing.
-- **Noise control** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits; a rewrite with identical content is not listed.
-- **Nothing leaves the machine** — file content read for comparison stays in memory only; nothing is written to disk or uploaded, and it is released when the session ends.
-- **Degrades loudly** — a subtree past the budget or a command naming more than 4096 targets raises a warning and keeps only the first 4096 targets, instead of silently dropping changes or showing a wrong count.
-- **Drop-in card** — the same `workspaceChanges` service, `workspace/changes` event, and card UI as the built-in provider; hover diff previews and the review panel keep working.
+- **Inside and outside the workspace** — temporary files, sibling checkouts, and other drives are listed when this turn names them as write targets; `%TEMP%`, `~`, quoted paths with spaces, and Git Bash `/d/...` paths resolve.
+- **Line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked, an unreadable file is not reported as a whole-file deletion, and degraded comparisons carry a `coarse` flag.
+- **Repeated writes and interrupts** — several writes to the same file (file tools and shell) merge into one before → after diff; a command that was killed or lost its result still lists what it wrote; commands that never ran (denied or cancelled) count for nothing.
+- **Path and size filters** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits; a rewrite with identical content is not listed.
+- **Content stays in memory** — file content read for comparison stays in memory only; nothing is written to disk or uploaded, and it is released when the session ends.
+- **Warnings** — a subtree past the budget or a command naming more than 4096 targets raises a warning and keeps only the first 4096 targets.
+- **Card compatibility** — the same `workspaceChanges` service, `workspace/changes` event, and card UI as the built-in provider; hover diff previews and the review panel keep working.
 - **Settings card** — the category switches, recording limits, and path filters can be edited from the Plugins page; fields overridden in the profile are marked "Customized" and can be restored to default.
 
 ## Screenshots
