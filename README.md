@@ -60,15 +60,15 @@ This plugin does exactly that. What this turn wrote counts; what it did not writ
 
 **Turn change card** — files written, edited, or deleted this turn, with line counts.
 
-![Turn change card](./assets/screenshots/changes-card.png)
+![Turn change card](./assets/screenshots/en/changes-card.png)
 
 **Hover diff preview** — line-by-line changes for a single file.
 
-![Hover diff preview](./assets/screenshots/diff-preview.png)
+![Hover diff preview](./assets/screenshots/en/diff-preview.png)
 
 **Settings card** — category switches, recording limits, and path filters.
 
-![Settings card](./assets/screenshots/settings-card.png)
+![Settings card](./assets/screenshots/en/settings-card.png)
 
 ## Requirements
 

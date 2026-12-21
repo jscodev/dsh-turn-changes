@@ -60,15 +60,15 @@
 
 **本轮改动卡片** — 本轮写入、编辑、删除的文件与行数统计。
 
-![本轮改动卡片](./assets/screenshots/changes-card.png)
+![本轮改动卡片](./assets/screenshots/zh/changes-card.png)
 
 **悬停 diff 预览** — 单文件改动的逐行对比。
 
-![悬停 diff 预览](./assets/screenshots/diff-preview.png)
+![悬停 diff 预览](./assets/screenshots/zh/diff-preview.png)
 
 **设置卡片** — 类别开关、记录上限与路径过滤。
 
-![设置卡片](./assets/screenshots/settings-card.png)
+![设置卡片](./assets/screenshots/zh/settings-card.png)
 
 ## 环境要求
 
