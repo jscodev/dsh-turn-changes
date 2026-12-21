@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "本轮改动",
+    "title": "轮次改动",
     "description": "准确的改动卡片：恰好是本轮写入、编辑或删除的文件——文件工具与 shell 脚本都算，工作区内与外都算——带行数与 diff，绝不混入其它会话的写入。安装后需在 profile 的 cordis.patch.yml 里把内置 workspace-changes 设为 disabled；未禁用时本插件会让位并保持沉默。",
     "detail": "README.zh-CN.md"
   }
