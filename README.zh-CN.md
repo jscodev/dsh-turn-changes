@@ -4,7 +4,7 @@
 
 <h1 align="center">dsh-turn-changes</h1>
 
-<p align="center"><strong>为 DeepSeek Harness 打造的「本轮改动」卡片。</strong></p>
+<p align="center"><strong>为 DeepSeek Harness 打造的「轮次改动」卡片。</strong></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-turn-changes"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-turn-changes?color=4f46e5&label=npm"></a>
@@ -58,9 +58,9 @@
 
 ## 截图
 
-**本轮改动卡片** — 本轮写入、编辑、删除的文件与行数统计。
+**轮次改动卡片** — 本轮写入、编辑、删除的文件与行数统计。
 
-![本轮改动卡片](./assets/screenshots/zh/changes-card.png)
+![轮次改动卡片](./assets/screenshots/zh/changes-card.png)
 
 **悬停 diff 预览** — 单文件改动的逐行对比。
 
