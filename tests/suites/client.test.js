@@ -599,7 +599,7 @@ test('manifest entry fields, locale files, patch row, and type declarations matc
   assert.match(patch, /^\s*-\s*id:\s*turn-changes\s*$/m)
   assert.match(patch, /^\s*name:\s*dsh-turn-changes\s*$/m)
 
-  for (const [file, title] of [['locale/en.json', 'Turn changes'], ['locale/zh-CN.json', '本轮改动']]) {
+  for (const [file, title] of [['locale/en.json', 'Turn changes'], ['locale/zh.json', '本轮改动']]) {
     const parsed = JSON.parse(readFileSync(new URL(file, root), 'utf8'))
     assert.equal(parsed.meta.title, title)
     assert.equal(typeof parsed.meta.description, 'string')
