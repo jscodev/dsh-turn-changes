@@ -74,7 +74,7 @@ This plugin does exactly that. What this turn wrote counts; what it did not writ
 
 | Requirement | Version |
 | --- | --- |
-| DeepSeek Harness (`dsh`) | `>=0.2.1-rc.5 <0.3.0-0` |
+| DeepSeek Harness (`dsh`) | `>=0.2.1-rc.5 <0.4.0-0 \|\| >=0.2.2-0 <0.4.0-0 \|\| >=0.2.3-0 <0.4.0-0 \|\| >=0.3.0-0 <0.4.0-0` |
 | Node.js | `>=20` |
 
 ## Quick start

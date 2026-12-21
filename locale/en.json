@@ -1,6 +1,7 @@
 {
   "meta": {
     "title": "Turn changes",
-    "description": "The changed-file card, accurately: exactly the files this turn wrote, edited, or deleted — file tools and shell scripts alike, inside or outside the workspace — with line counts and diffs, and never another session's writes. Requires the built-in workspace-changes row to be disabled in the profile; while it is enabled this plugin stands down."
+    "description": "The changed-file card, accurately: exactly the files this turn wrote, edited, or deleted — file tools and shell scripts alike, inside or outside the workspace — with line counts and diffs, and never another session's writes. Requires the built-in workspace-changes row to be disabled in the profile; while it is enabled this plugin stands down.",
+    "detail": "README.md"
   }
 }
