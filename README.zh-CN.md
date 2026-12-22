@@ -4,7 +4,7 @@
 
 <h1 align="center">dsh-turn-changes</h1>
 
-<p align="center"><strong>为 DeepSeek Harness 打造的「轮次改动」卡片。</strong></p>
+<p align="center"><strong>DeepSeek Harness 的「轮次改动」卡片。</strong></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-turn-changes"><img alt="npm 版本" src="https://img.shields.io/npm/v/dsh-turn-changes?color=4f46e5&label=npm"></a>
@@ -104,23 +104,13 @@ ln -s <local-plugin-dir> <profile-dir>/node_modules/dsh-turn-changes
 
 再把这个包加进 profile 的 `dsh.profile.bundles` 列表（位于 profile 的 `package.json`）。
 
-插件自己的 bundle 行是 `id: turn-changes`、`name: dsh-turn-changes`，由包内的 `cordis.patch.yml` 提供。
+插件自己的 bundle 行是 `id: turn-changes`、`name: dsh-turn-changes`，由包内的 `cordis.patch.yml` 提供。包内 `cordis.patch.yml` 还会按 id 把内置的 `workspace-changes` 那一行设为 `disabled: true`，不需要手工改 profile。
 
-### 2. 停用内置卡片
-
-两个插件都提供 `workspaceChanges`，而宿主每个服务只接受一个提供者。在 profile 的 `cordis.patch.yml` 里把内置那一行停用：
-
-```yaml
-- id: workspace-changes
-  name: "@deepseek-ai/dsh-workspace-changes"
-  disabled: true
-```
-
-如果跳过这一步，宿主会保留先注册的提供者。本插件检测到已有提供者后，会打一条日志说明要停用哪一行，然后让位；你看到的仍是内置卡片。
-
-### 3. 重启客户端
+### 2. 重启客户端
 
 改完组合后重启客户端，后续轮次的卡片就由本插件提供。
+
+内置卡片不需要手工停用。如果 profile 的 `dsh.profile.bundles` 把这个包排在内置层之前，或 profile 的 `cordis.patch.yml` 重新启用了内置行，本插件检测到 `workspaceChanges` 已有提供者后会打一条日志说明要停用哪一行，然后让位；此时在 profile 的 `cordis.patch.yml` 里停用内置那一行（`id: workspace-changes`、`name: "@deepseek-ai/dsh-workspace-changes"`、`disabled: true`）即可。
 
 ## 配置
 
@@ -151,7 +141,7 @@ ln -s <local-plugin-dir> <profile-dir>/node_modules/dsh-turn-changes
 | `maxFiles` | `number` | `500` | 单张卡片最多列出的文件数。`total`、`added`、`deleted` 仍统计全部上卡文件。正整数。 |
 | `budgetBytes` | `number` | `67108864`（64 MiB） | 内容预算（字节）。放不下的目录子树会整棵跳过，其中的 shell 变更不上卡。正整数。 |
 | `shellTools` | `string[]` | `['bash', 'win_bash', 'pwsh', 'run_code', 'shell', 'Bash']` | 可能通过 shell 或子进程写文件的工具名。空列表会回落到默认值。 |
-| `excludeDirs` | `string[]` | `['dist', 'build', 'out', 'coverage', '.next', '.nuxt', '.output', 'umd', '.agent/tmp', '.agent/.tmp', '.agent/.state']` | 要排除的目录。裸名字匹配仓库根之下任意深度的同名目录；带分隔符的相对路径（`example/public`）按仓库根解析；绝对路径原样使用。传空数组会关闭全部默认排除。 |
+| `excludeDirs` | `string[]` | `['dist', 'build', 'out', 'coverage', '.next', '.nuxt', '.output', 'umd', '.agent/tmp', '.agent/.tmp', '.agent/.state']` | 要排除的目录。裸名字匹配所处 Git 检出根（没有 `.git` 时是会话目录）之下任意深度的同名目录；带分隔符的相对路径（`example/public`）按同一根解析；绝对路径原样使用。传空数组会关闭全部默认排除。 |
 | `excludePaths` | `string[]` | `[]` | 在 `excludeDirs` 之外追加的排除项：一个文件（`public/big.json`）、一棵目录子树、一条绝对路径，或一个 glob（`**/*.map`）。见[路径过滤](#路径过滤)。 |
 | `includePaths` | `string[]` | `[]` | 白名单。非空时只列出匹配的路径。写法与 `excludePaths` 相同。 |
 | `showAdded` | `boolean` | `true` | 列出本轮新增的文件。 |
@@ -163,7 +153,7 @@ ln -s <local-plugin-dir> <profile-dir>/node_modules/dsh-turn-changes
 
 - **不可用的值保留默认。** 数值字段必须是正整数，列表字段必须是数组，`show*` 开关只认真正的布尔值（`true` 或 `false`）。`"false"` 这类字符串、`null`、数组或对象都不会改变默认值。
 - **分类开关只隐藏，不抹去记录。** 关掉的类别不上卡、不计入 `total`、不提供 diff 预览，效果等同于那一轮从未碰过这些文件。事后改开关不会改变之前那一轮已经记录的卡片。六个开关全部关掉时，该轮不产生卡片。
-- **`excludeDirs` 的作用范围。** 裸名字匹配所处 Git 检出根（没有 `.git` 时是会话目录）之下的目录，根自身路径段永不匹配。Windows 上大小写不敏感，macOS 与 Linux 上按原样匹配。被排除的目录不扫描，其中的 shell 变更不上卡；文件工具显式写进去的文件仍会列出。`node_modules` 与 `.git` 在扫描时始终跳过。
+- **`excludeDirs` 的作用范围。** 裸名字匹配所处 Git 检出根（没有 `.git` 时是会话目录）之下的目录，根自身路径段不参与匹配。Windows 上大小写不敏感，macOS 与 Linux 上按原样匹配。被排除的目录不扫描，其中的 shell 变更不上卡；文件工具显式写进去的文件仍会列出。`node_modules` 与 `.git` 在扫描时跳过。
 - **内容不出本机。** 为比对读取的文件内容只留在内存里，不写盘、不上传，会话结束时释放。
 
 ### 路径过滤
@@ -175,7 +165,7 @@ ln -s <local-plugin-dir> <profile-dir>/node_modules/dsh-turn-changes
 - 绝对路径
 - glob：`**/*.map`；不带 `/` 的 glob 只匹配文件名、任意深度，所以 `*.snap` 不用写 `**`。
 
-相对条目按会话工作目录（卡片上显示的路径）解析；反斜杠可作为分隔符，空白条目会被忽略。`excludePaths` 在 `excludeDirs` 之外生效，匹配的路径无论被谁写入都不会上卡。`includePaths` 非空时是白名单：只有匹配的路径能上卡。排除永远优先于包含，所以被排除目录里的文件即使用 `includePaths` 点名也不会出现。
+相对条目按会话工作目录（卡片上显示的路径）解析；反斜杠可作为分隔符，空白条目会被忽略。`excludePaths` 在 `excludeDirs` 之外生效，匹配的路径无论被谁写入都不会上卡。`includePaths` 非空时是白名单：只有匹配的路径能上卡。排除优先于包含，所以被排除目录里的文件即使用 `includePaths` 点名也不会出现。
 
 ## 设置卡片
 
@@ -191,7 +181,7 @@ ln -s <local-plugin-dir> <profile-dir>/node_modules/dsh-turn-changes
 
 ## 服务与事件契约
 
-本插件提供与内置卡片相同的 `workspaceChanges` 服务，并发出相同的 `workspace/changes` 会话事件。同一时刻只能启用一个 `workspaceChanges` 提供者。
+本插件提供与内置卡片相同的 `workspaceChanges` 服务，并发出相同的 `workspace/changes` 会话事件。同一时刻只能启用一个 `workspaceChanges` 提供者；包内 `cordis.patch.yml` 默认停用内置行，见[快速开始](#快速开始)。
 
 ```ts
 summary(sessionId: string | number, seq: number): ChangesSummary | undefined
@@ -218,7 +208,7 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 }
 ```
 
-- `files` 受 `maxFiles` 截断；`total`、`added`、`deleted` 始终统计全部上卡文件。
+- `files` 受 `maxFiles` 截断；`total`、`added`、`deleted` 统计全部上卡文件。
 - `cwd` 是会话工作目录；卡片按它解析差异预览。
 - `binary` 与 `oversized` 标出没有行级 diff 的文件。
 
@@ -275,11 +265,12 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 
 ## 告警
 
-降级与限制会明确报告，不会静默：
+降级与限制按下列方式报告：
 
-- 目录子树超出 `budgetBytes` 时整棵跳过，每个仓库根告警一次；其中的 shell 变更不上卡。
+- 目录子树超出 `budgetBytes` 时整棵跳过，每个检出根告警一次；其中的 shell 变更不上卡。
 - 单条命令点名超过 4096 个写目标时告警一次，只列出前 4096 个目标。
-- 读不出来的文件绝不会被报成「整篇删除」：`diff` 返回 `undefined`、行数保持 0；结束侧内容读不出来时整条跳过。
+- 读不出来的文件不会被报成「整篇删除」：`diff` 返回 `undefined`、行数保持 0；结束侧内容读不出来时整条跳过。
+- `workspaceChanges` 已有其他提供者（profile 重新启用了内置行，或 `dsh.profile.bundles` 把本包排在内置层之前）时打一条日志说明要停用的行并让位，不注册本插件。
 
 ## 许可
 

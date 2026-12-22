@@ -4,7 +4,7 @@
 
 <h1 align="center">dsh-turn-changes</h1>
 
-<p align="center"><strong>The per-turn changed-file card for DeepSeek Harness.</strong></p>
+<p align="center"><strong>The turn-changes card for DeepSeek Harness.</strong></p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/dsh-turn-changes"><img alt="npm version" src="https://img.shields.io/npm/v/dsh-turn-changes?color=4f46e5&label=npm"></a>
@@ -44,12 +44,12 @@ It provides the same `workspaceChanges` service and `workspace/changes` event as
 
 ## Highlights
 
-- **Per-turn attribution** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work, and files that were only read never appear.
+- **Per-turn attribution** — only files this turn wrote, edited, or deleted appear; other sessions, editor saves, hooks, and build output stay off the card. A subagent's writes belong to the turn that delegated the work, and files that were only read do not appear.
 - **Restored after a restart** — after a client restart, the card restores the turn's file list and line counts from session history.
 - **File tools and scripts** — `write`, `edit`, `apply_patch`, delete, Office documents, and the write targets named by shell/script commands: redirections, `rm`/`mv`/`sed -i`/`tee`/PowerShell cmdlets, `prettier --write`/`eslint --fix`, `tar`/`zip`, `--out`/`-o`, `writeFileSync('x')`, and more.
 - **Inside and outside the workspace** — temporary files, sibling checkouts, and other drives are listed when this turn names them as write targets; `%TEMP%`, `~`, quoted paths with spaces, and Git Bash `/d/...` paths resolve.
 - **Line counts and diffs** — added, modified, and deleted files with unified diff hunks; binary and oversized files are marked, an unreadable file is not reported as a whole-file deletion, and degraded comparisons carry a `coarse` flag.
-- **Repeated writes and interrupts** — several writes to the same file (file tools and shell) merge into one before → after diff; a command that was killed or lost its result still lists what it wrote; commands that never ran (denied or cancelled) count for nothing.
+- **Repeated writes and interrupts** — several writes to the same file (file tools and shell) merge into one before → after diff; a command that was killed or lost its result still lists what it wrote; commands that did not run (denied or cancelled) count for nothing.
 - **Path and size filters** — default exclusions for build output and scratch directories, extra include/exclude path filters, and per-file bytes, files per turn, and per-turn content budget limits; a rewrite with identical content is not listed.
 - **Content stays in memory** — file content read for comparison stays in memory only; nothing is written to disk or uploaded, and it is released when the session ends.
 - **Warnings** — a subtree past the budget or a command naming more than 4096 targets raises a warning and keeps only the first 4096 targets.
@@ -60,7 +60,7 @@ It provides the same `workspaceChanges` service and `workspace/changes` event as
 
 **Turn change card** — files written, edited, or deleted this turn, with line counts.
 
-![Turn change card](./assets/screenshots/en/changes-card.png)
+![Turn-changes card](./assets/screenshots/en/changes-card.png)
 
 **Hover diff preview** — line-by-line changes for a single file.
 
@@ -104,23 +104,13 @@ ln -s <local-plugin-dir> <profile-dir>/node_modules/dsh-turn-changes
 
 Then add `dsh-turn-changes` to the profile's `dsh.profile.bundles` list in its `package.json`.
 
-The plugin's own bundle row is `id: turn-changes`, `name: dsh-turn-changes`, provided by its `cordis.patch.yml`.
+The plugin's own bundle row is `id: turn-changes`, `name: dsh-turn-changes`, provided by its `cordis.patch.yml`. The package's `cordis.patch.yml` also disables the built-in `workspace-changes` row by id, so there is no profile edit to make by hand.
 
-### 2. Disable the built-in card
-
-Both plugins provide `workspaceChanges`, and the host accepts one provider per service. Disable the built-in row in your profile's `cordis.patch.yml`:
-
-```yaml
-- id: workspace-changes
-  name: "@deepseek-ai/dsh-workspace-changes"
-  disabled: true
-```
-
-If you skip this step, the host keeps the first provider. This plugin detects the existing provider, logs which row to disable, and stands down; you keep seeing the built-in card.
-
-### 3. Restart the client
+### 2. Restart the client
 
 Restart the client after changing the composition. Turn cards now come from this plugin.
+
+There is no need to disable the built-in card by hand. If the profile's `dsh.profile.bundles` puts this package before the built-in layers, or the profile's `cordis.patch.yml` re-enables the built-in row, this plugin detects the existing `workspaceChanges` provider, logs which row to disable, and stands down; in that case disable the built-in row in the profile's `cordis.patch.yml` (`id: workspace-changes`, `name: "@deepseek-ai/dsh-workspace-changes"`, `disabled: true`).
 
 ## Configuration
 
@@ -151,7 +141,7 @@ Configure the plugin on the `turn-changes` row in the profile's `cordis.patch.ym
 | `maxFiles` | `number` | `500` | Maximum files listed on one card. `total`, `added`, and `deleted` still cover every listed file. Positive integer. |
 | `budgetBytes` | `number` | `67108864` (64 MiB) | Content budget in bytes. A directory subtree that does not fit is skipped and shell changes inside it are not listed. Positive integer. |
 | `shellTools` | `string[]` | `['bash', 'win_bash', 'pwsh', 'run_code', 'shell', 'Bash']` | Tool names whose executions may write files through a shell or child process. An empty list falls back to the default. |
-| `excludeDirs` | `string[]` | `['dist', 'build', 'out', 'coverage', '.next', '.nuxt', '.output', 'umd', '.agent/tmp', '.agent/.tmp', '.agent/.state']` | Directories to exclude. A bare name matches any directory with that name below the repository root; a relative path with a separator (`example/public`) resolves against the repository root; an absolute path is used as is. An empty list disables all default exclusions. |
+| `excludeDirs` | `string[]` | `['dist', 'build', 'out', 'coverage', '.next', '.nuxt', '.output', 'umd', '.agent/tmp', '.agent/.tmp', '.agent/.state']` | Directories to exclude. A bare name matches any directory with that name below the enclosing Git checkout root (the session directory when there is no `.git`); a relative path with a separator (`example/public`) resolves against the same root; an absolute path is used as is. An empty list disables all default exclusions. |
 | `excludePaths` | `string[]` | `[]` | Extra exclusions applied on top of `excludeDirs`: a file (`public/big.json`), a directory subtree, an absolute path, or a glob (`**/*.map`). See [Path filters](#path-filters). |
 | `includePaths` | `string[]` | `[]` | Whitelist. When non-empty, only matching paths are listed. Accepts the same forms as `excludePaths`. |
 | `showAdded` | `boolean` | `true` | List files created this turn. |
@@ -162,9 +152,9 @@ Configure the plugin on the `turn-changes` row in the profile's `cordis.patch.ym
 | `showOversized` | `boolean` | `true` | List files above `maxFileBytes`. They are marked `oversized` and have no diff. |
 
 - **Unusable values keep the default.** Numeric fields must be positive integers, list fields must be arrays, and only a real boolean (`true` or `false`) changes a `show*` switch. A string such as `"false"`, `null`, an array, or an object leaves the default in place.
-- **Category switches hide, they do not forget.** A category switched off is not listed, not counted in `total`, and has no diff preview; the card behaves as if the turn never touched that file. Changing a switch later does not change the card recorded for an earlier turn. Turning all six off announces no card for that turn.
-- **`excludeDirs` scope.** Bare names match directories below the enclosing Git checkout root (or the session directory when there is no `.git`); the root's own path segments never match. Matching is case-insensitive on Windows and exact on macOS and Linux. Excluded directories are not scanned and shell changes inside them are not listed; an explicit file-tool write inside one is still listed. `node_modules` and `.git` are always skipped during scanning.
-- **Content stays local.** File content read for comparison stays in memory, is never written to disk or uploaded, and is released when the session ends.
+- **Category switches hide, they do not forget.** A category switched off is not listed, not counted in `total`, and has no diff preview; the card behaves as if the turn did not touch that file. Changing a switch later does not change the card recorded for an earlier turn. Turning all six off announces no card for that turn.
+- **`excludeDirs` scope.** Bare names match directories below the enclosing Git checkout root (or the session directory when there is no `.git`); the root's own path segments do not match. Matching is case-insensitive on Windows and exact on macOS and Linux. Excluded directories are not scanned and shell changes inside them are not listed; an explicit file-tool write inside one is still listed. `node_modules` and `.git` are skipped during scanning.
+- **Content stays local.** File content read for comparison stays in memory, is not written to disk or uploaded, and is released when the session ends.
 
 ### Path filters
 
@@ -175,7 +165,7 @@ Configure the plugin on the `turn-changes` row in the profile's `cordis.patch.ym
 - an absolute path
 - a glob: `**/*.map`; a glob without `/` matches the file name at any depth, so `*.snap` needs no `**`.
 
-Relative entries resolve against the session working directory (the path shown on the card); backslashes are accepted as separators and blank entries are ignored. `excludePaths` applies on top of `excludeDirs`, and matching paths are never listed, whatever wrote them. `includePaths`, when non-empty, is a whitelist: only matching paths reach the card. An exclusion always wins over an inclusion, so a file inside an excluded directory stays off the card even if `includePaths` names it.
+Relative entries resolve against the session working directory (the path shown on the card); backslashes are accepted as separators and blank entries are ignored. `excludePaths` applies on top of `excludeDirs`, and matching paths are not listed, whatever wrote them. `includePaths`, when non-empty, is a whitelist: only matching paths reach the card. An exclusion takes precedence over an inclusion, so a file inside an excluded directory stays off the card even if `includePaths` names it.
 
 ## Settings card
 
@@ -191,7 +181,7 @@ The card edits the same profile configuration shown above: changing a value here
 
 ## Service and event contract
 
-The plugin provides the same `workspaceChanges` service and announces the same `workspace/changes` session event as the built-in card. Only one provider of `workspaceChanges` may be enabled at a time.
+The plugin provides the same `workspaceChanges` service and announces the same `workspace/changes` session event as the built-in card. Only one provider of `workspaceChanges` may be enabled at a time; the package's `cordis.patch.yml` disables the built-in row by default (see [Quick start](#quick-start)).
 
 ```ts
 summary(sessionId: string | number, seq: number): ChangesSummary | undefined
@@ -218,7 +208,7 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 }
 ```
 
-- `files` is capped at `maxFiles`; `total`, `added`, and `deleted` always cover every listed file.
+- `files` is capped at `maxFiles`; `total`, `added`, and `deleted` cover every listed file.
 - `cwd` is the session working directory; the card resolves diff previews against it.
 - `binary` and `oversized` mark files that have no line diff.
 
@@ -266,7 +256,7 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 
 - Attribution is **per file, not per hunk**. If another session writes a file after this turn's last write, the card still shows the change from the start of the turn to this turn's result. A write by another process interleaved before this turn's last write is merged into that file's diff.
 - If a shell command and a file tool both write the same file in one turn, the two writes appear as one diff from the start of the turn to the end-of-turn result.
-- A shell command killed before it finishes still lists what it wrote by the end of the turn. A command that never ran (approval denied or cancelled) contributes nothing.
+- A shell command killed before it finishes still lists what it wrote by the end of the turn. A command that did not run (approval denied or cancelled) contributes nothing.
 
 ### Session restore
 
@@ -275,11 +265,12 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 
 ## Warnings
 
-Fallbacks and limits are reported, never silent:
+Fallbacks and limits are reported as follows:
 
-- A directory subtree that exceeds `budgetBytes` is skipped whole, and one warning is logged per repository root. Shell changes inside it are not listed.
+- A directory subtree that exceeds `budgetBytes` is skipped whole, and one warning is logged per checkout root. Shell changes inside it are not listed.
 - A single command that names more than 4096 write targets logs one warning; only the first 4096 targets are listed.
-- An unreadable file is never reported as "every line deleted": `diff` resolves to `undefined` and line counts stay zero, or the path is skipped when its end content cannot be read.
+- An unreadable file is not reported as "every line deleted": `diff` resolves to `undefined` and line counts stay zero, or the path is skipped when its end content cannot be read.
+- When another provider already supplies `workspaceChanges` (the profile re-enabled the built-in row, or `dsh.profile.bundles` puts this package before the built-in layers), the plugin logs which row to disable and stands down without registering.
 
 ## License
 

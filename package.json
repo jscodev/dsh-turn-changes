@@ -1,7 +1,7 @@
 {
   "name": "dsh-turn-changes",
   "version": "1.0.5",
-  "description": "Per-turn changed-file card for DSH: lists the files this turn wrote, edited, or deleted — file tools and shell scripts alike, inside or outside the workspace — with line counts and diffs, attributed by evidence rather than by another session's writes; cards restore their file list and line counts from session history after a client restart.",
+  "description": "The turn-changes card for DSH: lists the files this turn wrote, edited, or deleted — file tools and shell scripts alike, inside or outside the workspace — with line counts and diffs; other sessions, editor saves, hooks, and build output are not counted; cards restore their file list and line counts from session history after a client restart.",
   "type": "module",
   "main": "./lib/index.js",
   "types": "./lib/types/index.d.ts",

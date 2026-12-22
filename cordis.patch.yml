@@ -1,11 +1,13 @@
-# dsh-turn-changes bundle layer: inserts the plugin row into the composition.
-# Later layers (the profile's own cordis.patch.yml, --patch overlays) may
-# override this row by id.
+# dsh-turn-changes bundle layer: disables the built-in workspace-changes row
+# and inserts the plugin row into the composition. Later layers (the profile's
+# own cordis.patch.yml, --patch overlays) may override either entry by id.
 #
-# This plugin provides the `workspaceChanges` service and announces
-# `workspace/changes` session events, so it stands in for
-# @deepseek-ai/dsh-workspace-changes. Run only one of the two: the built-in
-# row must be disabled in the profile layer when this one is enabled.
+# Both plugins provide the `workspaceChanges` service, so the built-in
+# @deepseek-ai/dsh-workspace-changes row is disabled here; the user does not
+# need to edit the profile.
+- id: workspace-changes
+  name: "@deepseek-ai/dsh-workspace-changes"
+  disabled: true
 - insert:
     - id: turn-changes
       name: dsh-turn-changes
