@@ -1,3 +1,5 @@
 node_modules/
 *.log
 .DS_Store
+# 构建产物（由构建命令重建，不入版本库）
+/lib/
