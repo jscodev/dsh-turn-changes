@@ -34,6 +34,7 @@
 - [服务与事件契约](#服务与事件契约)
 - [行为与边界](#行为与边界)
 - [告警](#告警)
+- [文档](#文档)
 - [许可](#许可)
 
 ## 这是什么
@@ -271,6 +272,10 @@ diff(sessionId: string | number, seq: number, index: number, signal?: AbortSigna
 - 单条命令点名超过 4096 个写目标时告警一次，只列出前 4096 个目标。
 - 读不出来的文件不会被报成「整篇删除」：`diff` 返回 `undefined`、行数保持 0；结束侧内容读不出来时整条跳过。
 - `workspaceChanges` 已有其他提供者（profile 重新启用了内置行，或 `dsh.profile.bundles` 把本包排在内置层之前）时打一条日志说明要停用的行并让位，不注册本插件。
+
+## 文档
+
+- [变更日志](./CHANGELOG.zh-CN.md) — 各版本的发布说明。
 
 ## 许可
 

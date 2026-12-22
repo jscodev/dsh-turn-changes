@@ -34,6 +34,7 @@
 - [Service and event contract](#service-and-event-contract)
 - [Behavior and limits](#behavior-and-limits)
 - [Warnings](#warnings)
+- [Documentation](#documentation)
 - [License](#license)
 
 ## What this is
@@ -271,6 +272,10 @@ Fallbacks and limits are reported as follows:
 - A single command that names more than 4096 write targets logs one warning; only the first 4096 targets are listed.
 - An unreadable file is not reported as "every line deleted": `diff` resolves to `undefined` and line counts stay zero, or the path is skipped when its end content cannot be read.
 - When another provider already supplies `workspaceChanges` (the profile re-enabled the built-in row, or `dsh.profile.bundles` puts this package before the built-in layers), the plugin logs which row to disable and stands down without registering.
+
+## Documentation
+
+- [Changelog](./CHANGELOG.md) — release notes for each version.
 
 ## License
 
